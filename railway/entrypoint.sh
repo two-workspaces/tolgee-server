@@ -104,8 +104,8 @@ if [ "$mb" -le 1200 ]; then
   export SERVER_TOMCAT_THREADS_MAX="${SERVER_TOMCAT_THREADS_MAX:-50}"
   export TOLGEE_CACHE_CAFFEINE_MAX_SIZE="${TOLGEE_CACHE_CAFFEINE_MAX_SIZE:-20000}"
 else
-  heap=$((mb * 60 / 100)); [ "$heap" -gt 4096 ] && heap=4096
-  export JAVA_OPTS="-Xms64m -Xmx${heap}m -XX:+UseG1GC -XX:G1PeriodicGCInterval=300000 -XX:+ExitOnOutOfMemoryError ${JAVA_OPTS:-}"
+  heap=$((mb * 60 / 100)); [ "$heap" -gt 2048 ] && heap=2048
+  export JAVA_OPTS="-Xms64m -Xmx${heap}m -XX:+UseG1GC -XX:G1PeriodicGCInterval=120000 -XX:MinHeapFreeRatio=15 -XX:MaxHeapFreeRatio=35 -XX:+ExitOnOutOfMemoryError ${JAVA_OPTS:-}"
 fi
 export MALLOC_ARENA_MAX="${MALLOC_ARENA_MAX:-2}"
 log "starting Tolgee with a ${heap} MB heap (service limit ${mb} MB)"
