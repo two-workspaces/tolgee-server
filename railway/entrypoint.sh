@@ -45,7 +45,7 @@ fi
 if [ "$mb" -lt "${TOLGEE_MIN_MEMORY_MB:-900}" ]; then
   hold "Tolgee needs more memory" "This service has ${mb} MB of memory, and Tolgee needs about 1 GB to start and work.
 
-Raise the memory limit in Railway (Settings, Resources) and redeploy. Railway's Free plan allows 0.5 GB per service, which is not enough; the Trial and paid plans are."
+Raise the memory limit in Railway (Settings, Resources) and redeploy. Railway's Free plan allows 0.5 GB per service, which is not enough; the Trial and paid plans allow more."
 fi
 if [ "${TOLGEE_AUTHENTICATION_ENABLED:-true}" != true ]; then
   hold "Sign-in is turned off" "With \`TOLGEE_AUTHENTICATION_ENABLED\` off, everyone who opens this address is an administrator, so this template doesn't start that way. Set it to \`true\` or remove it, then redeploy."
@@ -79,6 +79,16 @@ until out=$(PGCONNECT_TIMEOUT=5 psql -XAtqc 'select 1' 2>&1); do
   if [ "$tries" -ge 12 ] || [ "$t" = "Postgres refused the connection" ]; then show_notice "$t" "$b"; fi
   if [ "$tries" -lt 12 ]; then nap 5; else nap 15; fi
 done
+
+# A start that was killed while it changed the tables leaves Liquibase's lock set, and every later
+# start would wait for it and fail. A service with a volume runs one Tolgee at a time, so a lock
+# found here has no owner: end that start's leftover connections and release it.
+if [ "$(psql -XAtqc "select to_regclass('databasechangeloglock') is not null" 2>/dev/null)" = t ] &&
+   [ "$(psql -XAtqc 'select bool_or(locked) from databasechangeloglock' 2>/dev/null)" = t ]; then
+  log "an earlier start was cut short while it changed the tables; releasing its lock"
+  psql -XAtqc "select count(pg_terminate_backend(pid)) from pg_stat_activity where datname = current_database() and usename = current_user and application_name = 'PostgreSQL JDBC Driver'" >/dev/null 2>&1
+  psql -XAtqc 'update databasechangeloglock set locked = false, lockgranted = null, lockedby = null' || log "could not release the lock"
+fi
 stop_notice
 
 export SPRING_DATASOURCE_URL="jdbc:postgresql://$PGHOST:$PGPORT/$PGDATABASE" SPRING_DATASOURCE_USERNAME="$PGUSER" SPRING_DATASOURCE_PASSWORD="$PGPASSWORD"
