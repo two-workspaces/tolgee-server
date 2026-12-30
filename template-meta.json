@@ -1,0 +1,7 @@
+{
+  "name": "Tolgee",
+  "short_name": "Tolgee Server",
+  "description": "Translation management for web and mobile apps, a Crowdin alternative",
+  "category": "Other",
+  "image": "https://raw.githubusercontent.com/two-workspaces/tolgee-server/main/icon.svg"
+}

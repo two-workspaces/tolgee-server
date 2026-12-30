@@ -1,0 +1,183 @@
+{
+  "buckets": {},
+  "services": {
+    "ed5a9bfc-81e0-4769-b510-82a133eb7d36": {
+      "icon": "https://raw.githubusercontent.com/two-workspaces/tolgee-server/main/icon.svg",
+      "name": "Tolgee",
+      "build": {
+        "dockerfilePath": "Dockerfile"
+      },
+      "source": {
+        "repo": "https://github.com/two-workspaces/tolgee-server",
+        "rootDirectory": null
+      },
+      "deploy": {
+        "startCommand": null,
+        "healthcheckPath": "/actuator/health",
+        "restartPolicyType": "ON_FAILURE",
+        "restartPolicyMaxRetries": 10,
+        "requiredMountPath": "/data"
+      },
+      "volumeMounts": {
+        "28ee3117-84af-49c5-963f-203e50d4efa8": {
+          "mountPath": "/data"
+        }
+      },
+      "networking": {
+        "serviceDomains": {
+          "<hasDomain>:8080": {
+            "port": 8080
+          }
+        },
+        "tcpProxies": {}
+      },
+      "variables": {
+        "TOLGEE_AUTHENTICATION_INITIAL_USERNAME": {
+          "defaultValue": "admin@example.com",
+          "description": "Email of the administrator, created on the first boot. Change it to yours before deploying: you sign in with it.",
+          "isOptional": false
+        },
+        "TOLGEE_AUTHENTICATION_INITIAL_PASSWORD": {
+          "defaultValue": "${{secret(24, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+          "description": "Password of the administrator. Generated; read it here to sign in. It stops counting once you change the password in Tolgee.",
+          "isOptional": false
+        },
+        "TOLGEE_AUTHENTICATION_JWT_SECRET": {
+          "defaultValue": "${{secret(64, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+          "description": "Signs the sign-in sessions. Generated; a new value signs everyone out.",
+          "isOptional": false
+        },
+        "TOLGEE_FRONT_END_URL": {
+          "defaultValue": "https://${{RAILWAY_PUBLIC_DOMAIN}}",
+          "description": "Address of your Tolgee, used in links and invitations. Set it to your custom domain when you add one.",
+          "isOptional": false
+        },
+        "DATABASE_URL": {
+          "defaultValue": "${{Postgres.DATABASE_URL}}",
+          "description": "Database on the private network; leave as is.",
+          "isOptional": false
+        },
+        "TOLGEE_AUTHENTICATION_REGISTRATIONS_ALLOWED": {
+          "defaultValue": "false",
+          "description": "Keeps sign-up closed for strangers. People you invite can still join.",
+          "isOptional": false
+        },
+        "TOLGEE_AUTHENTICATION_SESSION_AUDIT_TRUSTED_PROXY_COUNT": {
+          "defaultValue": "2",
+          "description": "Railway's proxies in front of Tolgee, so the session list shows visitors' real addresses; leave as is.",
+          "isOptional": false
+        },
+        "TOLGEE_TELEMETRY_ENABLED": {
+          "defaultValue": "false",
+          "description": "Daily anonymous usage numbers for the Tolgee team. Set to true to send them.",
+          "isOptional": true
+        },
+        "PORT": {
+          "defaultValue": "8080",
+          "description": "Port Tolgee listens on; the Railway domain points here. Leave it at 8080.",
+          "isOptional": false
+        },
+        "TOLGEE_SMTP_HOST": {
+          "defaultValue": "",
+          "description": "Optional: SMTP server for invitations and password resets. Railway allows outbound SMTP on the Pro plan and up.",
+          "isOptional": true
+        },
+        "TOLGEE_SMTP_PORT": {
+          "defaultValue": "587",
+          "description": "SMTP port.",
+          "isOptional": true
+        },
+        "TOLGEE_SMTP_AUTH": {
+          "defaultValue": "true",
+          "description": "Sign in to the SMTP server.",
+          "isOptional": true
+        },
+        "TOLGEE_SMTP_TLS_ENABLED": {
+          "defaultValue": "true",
+          "description": "STARTTLS, for port 587. For port 465 set this to false and add TOLGEE_SMTP_SSL_ENABLED=true.",
+          "isOptional": true
+        },
+        "TOLGEE_SMTP_USERNAME": {
+          "defaultValue": "",
+          "description": "Optional: SMTP user name.",
+          "isOptional": true
+        },
+        "TOLGEE_SMTP_PASSWORD": {
+          "defaultValue": "",
+          "description": "Optional: SMTP password.",
+          "isOptional": true
+        },
+        "TOLGEE_SMTP_FROM": {
+          "defaultValue": "",
+          "description": "Optional: sender, like Tolgee <tolgee@example.com>.",
+          "isOptional": true
+        },
+        "RAILWAY_HEALTHCHECK_TIMEOUT_SEC": {
+          "defaultValue": "900",
+          "description": "Time for the first boot to wait for Postgres and create the tables.",
+          "isOptional": false
+        },
+        "RAILWAY_DEPLOYMENT_DRAINING_SECONDS": {
+          "defaultValue": "20",
+          "description": "Time for open requests to finish before a redeploy stops Tolgee.",
+          "isOptional": false
+        }
+      }
+    },
+    "ed4cb8ce-09ff-4fe1-a5aa-5a9aac30e330": {
+      "icon": "https://devicons.railway.com/i/postgresql.svg",
+      "name": "Postgres",
+      "build": {},
+      "source": {
+        "image": "postgres:17.12-alpine"
+      },
+      "deploy": {
+        "requiredMountPath": "/var/lib/postgresql/data",
+        "restartPolicyType": "ON_FAILURE",
+        "restartPolicyMaxRetries": 10,
+        "startCommand": "/bin/sh -c 'm=$(cat /sys/fs/cgroup/memory.max 2>/dev/null); case \"$m\" in \"\"|max) m=8000000000;; esac; sb=$((m / 1048576 / 8)); [ $sb -gt 128 ] && sb=128; [ $sb -lt 32 ] && sb=32; exec docker-entrypoint.sh postgres -c shared_buffers=${sb}MB -c max_wal_size=256MB'"
+      },
+      "volumeMounts": {
+        "588ba4ba-27c6-4a39-ae4b-3352f6a1154d": {
+          "mountPath": "/var/lib/postgresql/data"
+        }
+      },
+      "networking": {
+        "serviceDomains": {},
+        "tcpProxies": {}
+      },
+      "variables": {
+        "POSTGRES_USER": {
+          "defaultValue": "tolgee",
+          "description": "Database user; leave as is.",
+          "isOptional": false
+        },
+        "POSTGRES_PASSWORD": {
+          "defaultValue": "${{secret(32, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+          "description": "Generated database password. Set when the volume is empty; changing it here later doesn't change the database.",
+          "isOptional": false
+        },
+        "POSTGRES_DB": {
+          "defaultValue": "tolgee",
+          "description": "Database name; leave as is.",
+          "isOptional": false
+        },
+        "PGDATA": {
+          "defaultValue": "/var/lib/postgresql/data/pgdata",
+          "description": "Data directory on the volume; leave as is.",
+          "isOptional": false
+        },
+        "DATABASE_URL": {
+          "defaultValue": "postgresql://${{POSTGRES_USER}}:${{POSTGRES_PASSWORD}}@${{RAILWAY_PRIVATE_DOMAIN}}:5432/${{POSTGRES_DB}}",
+          "description": "Connection URL on the private network; leave as is.",
+          "isOptional": false
+        },
+        "RAILWAY_DEPLOYMENT_DRAINING_SECONDS": {
+          "defaultValue": "60",
+          "description": "Time for Postgres to shut down cleanly.",
+          "isOptional": false
+        }
+      }
+    }
+  }
+}
