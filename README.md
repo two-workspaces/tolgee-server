@@ -2,7 +2,7 @@
 
 [![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/deploy/tolgee-server?referralCode=sLjDXb&utm_medium=integration&utm_source=button&utm_campaign=tolgee-server)
 
-[Tolgee](https://github.com/tolgee/tolgee-platform) is an open-source localization platform for web and mobile apps, an alternative to Crowdin, Phrase and Lokalise. Translators work in a browser editor with screenshots and translation memory, and developers fetch the texts through SDKs for React, Vue, Angular, Svelte and others, a CLI, or a REST API. This template runs Tolgee 3.270.2 from the pinned official image, with an administrator account ready to use.
+[Tolgee](https://github.com/tolgee/tolgee-platform) is an open-source localization platform for web and mobile apps, an alternative to Crowdin, Phrase and Lokalise. Translators work in a browser editor with screenshots and machine translation, and developers fetch the texts through SDKs for React, Vue, Angular, Svelte and others, a CLI, or a REST API. This template runs Tolgee 3.270.2 from the pinned official image, with an administrator account ready to use.
 
 ## About Hosting Tolgee
 
@@ -42,7 +42,7 @@
 
 **Custom domain.** Add it to the Tolgee service in Railway, set `TOLGEE_FRONT_END_URL` to `https://your-domain`, and redeploy.
 
-**Memory and cost.** Tolgee is a Java application and needs a service with 1 GB of memory; on Railway's Free plan, which allows 0.5 GB, it shows a page that says so. The Tolgee project recommends 4 GB or more for busy installations. In our tests a 1 GB service used about MEM_1G and one without a limit about MEM_FREE; with Postgres that is roughly COST a month at Railway's price of $10 per GB. A memory limit in the service's settings keeps the bill at the lower end.
+**Memory and cost.** Tolgee is a Java application and needs a service with 1 GB of memory; on Railway's Free plan, which allows 0.5 GB, it shows a page that says so. The Tolgee project recommends 4 GB or more for busy installations. In our tests a 1 GB service used about 750 MB and one without a limit about 1.2 GB, plus 0.2 to 0.3 GB for Postgres: roughly $10 to $15 a month at Railway's price of $10 per GB. A 1 GB memory limit in the service's settings keeps the bill at the lower end. A start takes one to three minutes, depending on the CPU your plan allows, and the site is down during a redeploy.
 
 **Backups.** Translations are in Postgres, screenshots on the Tolgee volume. Turn on Railway's volume backups for both.
 
