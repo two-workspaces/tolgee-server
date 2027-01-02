@@ -2,7 +2,7 @@
 
 [![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/deploy/tolgee-server?referralCode=sLjDXb&utm_medium=integration&utm_source=button&utm_campaign=tolgee-server)
 
-[Tolgee](https://github.com/tolgee/tolgee-platform) is an open-source localization platform for web and mobile apps, an alternative to Crowdin, Phrase and Lokalise. Translators work in a browser editor with screenshots and machine translation, and developers fetch the texts through SDKs for React, Vue, Angular, Svelte and others, a CLI, or a REST API. This template runs Tolgee 3.270.2 from the pinned official image, with an administrator account ready to use.
+[Tolgee](https://github.com/tolgee/tolgee-platform) is an open-source localization platform for web and mobile apps, an alternative to Crowdin, Phrase and Lokalise. Translators work in a browser editor with screenshots and machine translation, and developers fetch the texts through SDKs for React, Vue, Angular, Svelte and others, a CLI, or a REST API. This template runs Tolgee 3.271.0 from the pinned official image, with an administrator account ready to use.
 
 ## About Hosting Tolgee
 
@@ -50,6 +50,8 @@ Notes and limits:
 
 - Self-hosted Tolgee is free for commercial use with up to 10 seats. More seats, single sign-on and granular permissions need a licence key from Tolgee, see [their pricing](https://tolgee.io/pricing/self-hosted).
 - The daily anonymous usage numbers Tolgee sends to its developers are off here. `TOLGEE_TELEMETRY_ENABLED=true` turns them on.
+- Links to screenshots and uploaded images are signed, and the ones the API returns expire after 2 hours. Image links saved elsewhere before Tolgee 3.270.5 stop working; `TOLGEE_AUTHENTICATION_SECURED_IMAGE_RETRIEVAL=false` brings back open links.
+- Sign-up, invitations and email changes accept only email addresses without accented letters.
 - Only `/actuator/health` is public; Tolgee's metrics page is not.
 - This template is independent of the Tolgee project. Tolgee is licensed under Apache-2.0 with a separate licence for its enterprise parts, and this template's wrapper files under MIT.
 
